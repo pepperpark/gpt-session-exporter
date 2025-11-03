@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Chat Export as Markdown",
+  "version": "1.0.0",
+  "description": "Export ChatGPT conversations from the current page as a Markdown file.",
+  "permissions": ["activeTab", "scripting"],
+  "action": {
+    "default_title": "Export chat as Markdown"
+  },
+  "background": {
+    "service_worker": "dist/background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://chat.openai.com/*", "https://chatgpt.com/*"],
+      "js": ["dist/contentScript.js"]
+    }
+  ]
+}
