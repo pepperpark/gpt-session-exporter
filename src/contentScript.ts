@@ -115,6 +115,8 @@ function extractChatMessages(): ChatMessage[] {
 function getSanitizedHtmlForNode(node: HTMLElement): string {
   const clone = node.cloneNode(true) as HTMLElement;
 
+  removeNonContentElements(clone);
+
   const nestedOrderedLists = clone.querySelectorAll('ol ol, ul ol');
   nestedOrderedLists.forEach((ol) => {
     const ul = document.createElement('ul');
@@ -125,6 +127,23 @@ function getSanitizedHtmlForNode(node: HTMLElement): string {
   });
 
   return clone.innerHTML;
+}
+
+function removeNonContentElements(root: HTMLElement): void {
+  const nonContentSelectors = ['button', '[role="button"]', '[data-testid="prompt-stats"]'];
+  root.querySelectorAll(nonContentSelectors.join(',')).forEach((element) => {
+    const el = element as HTMLElement;
+    if (!el.closest('.markdown')) {
+      el.remove();
+    }
+  });
+
+  root.querySelectorAll('[data-state]').forEach((element) => {
+    const el = element as HTMLElement;
+    if (!el.closest('.markdown') && !el.closest('pre, code')) {
+      el.remove();
+    }
+  });
 }
 
 // ---- Helpers ----
@@ -156,9 +175,17 @@ function cleanMessageMarkdown(md: string): string {
   if (!md) return '';
   let cleaned = md;
 
-  cleaned = cleaned.replace(/Nachgedacht\s+für\s+\d+\s*(Sekunden|s|seconds)?/gi, '');
-  cleaned = cleaned.replace(/^ChatGPT\s*5\s*Thinking.*$/gim, '');
-  cleaned = cleaned.replace(/^Gemeinsam nutzen.*$/gim, '');
+  const metadataPatterns: RegExp[] = [
+    /Nachgedacht\s+für\s+\d+\s*(Sekunden|s|seconds)?/gi,
+    /Thinking\s+for\s+\d+\s*seconds?/gi,
+    /^ChatGPT\s*\d*\s*Thinking.*$/gim,
+    /^Gemeinsam nutzen.*$/gim,
+    /^Share with others.*$/gim,
+  ];
+
+  metadataPatterns.forEach((pattern) => {
+    cleaned = cleaned.replace(pattern, '');
+  });
 
   cleaned = cleaned.replace(/\r\n/g, '\n').trim();
 
@@ -172,13 +199,11 @@ function buildMarkdownDocument(messages: ChatMessage[]): string {
   const url = window.location.href;
   const timestamp = new Date().toISOString();
 
-  lines.push('# Chat Export');
-  lines.push('');
-  lines.push(`- Title: ${escapeMarkdownInline(title)}`);
-  lines.push(`- URL: ${url}`);
-  lines.push(`- Exported at: ${timestamp}`);
-  lines.push('');
-  lines.push('---');
+  lines.push(`# ${escapeMarkdownInline(title)}`);
+  // lines.push(`- URL: ${url}`);
+  // lines.push(`- Exported at: ${timestamp}`);
+  // lines.push('');
+  // lines.push('---');
   lines.push('');
 
   let first = true;
@@ -192,7 +217,7 @@ function buildMarkdownDocument(messages: ChatMessage[]): string {
     first = false;
 
     if (msg.role === 'user') {
-      lines.push('Du:');
+      lines.push('You:');
       lines.push('');
       lines.push(applyBlockquote(msg.markdown));
     } else if (msg.role === 'assistant') {
@@ -213,7 +238,7 @@ function buildMarkdownDocument(messages: ChatMessage[]): string {
 }
 
 /**
- * Macht aus jeder Zeile des User-Textes einen Blockquote
+ * Turns each line of the user message into a blockquote.
  */
 function applyBlockquote(text: string): string {
   return text
@@ -225,7 +250,7 @@ function applyBlockquote(text: string): string {
 function roleToLabel(role: ChatMessageRole): string {
   switch (role) {
     case 'user':
-      return 'Du';
+      return 'User';
     case 'assistant':
       return 'ChatGPT';
     case 'system':
@@ -240,9 +265,9 @@ function escapeMarkdownInline(text: string): string {
 }
 
 /**
- * Finales Cleanup über das komplette Dokument:
- * - max. eine leere Zeile am Stück
- * - keine leere Zeile direkt nach Überschriften, Rollen-Labels oder List-Items
+ * Final clean-up over the document:
+ * - collapse consecutive blank lines
+ * - avoid blank lines right after role labels or list items
  */
 function postProcessDocument(markdown: string): string {
   const lines = markdown.split('\n');
@@ -251,8 +276,7 @@ function postProcessDocument(markdown: string): string {
   let lastWasBlank = false;
 
   const isBlank = (line: string) => line.trim() === '';
-  const isHeading = (line: string) => /^#+\s/.test(line);
-  const isRoleLabel = (line: string) => line.startsWith('Du:') || line.startsWith('ChatGPT:');
+  const isRoleLabel = (line: string) => line.startsWith('You:') || line.startsWith('ChatGPT:');
   const isListItem = (line: string) => /^\s*[-*+]\s+/.test(line) || /^\s*\d+\.\s+/.test(line);
 
   for (let i = 0; i < lines.length; i++) {
@@ -263,7 +287,7 @@ function postProcessDocument(markdown: string): string {
       const prev = result.length > 0 ? result[result.length - 1] : '';
 
       if (result.length === 0) continue;
-      if (isHeading(prev) || isRoleLabel(prev) || isListItem(prev)) continue;
+      if (isRoleLabel(prev) || isListItem(prev)) continue;
       if (lastWasBlank) continue;
 
       lastWasBlank = true;

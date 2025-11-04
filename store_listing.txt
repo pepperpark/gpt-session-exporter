@@ -1,0 +1,35 @@
+Title:
+GPT Session Exporter – Save ChatGPT Conversations as Markdown
+
+Short Description:
+Export your ChatGPT sessions instantly as clean Markdown files with one click.
+
+Long Description:
+GPT Session Exporter lets you save your ChatGPT conversations locally as well-structured Markdown files — perfect for documentation, research, or knowledge management.
+
+Key Features:
+- Export entire ChatGPT sessions with a single click
+- Clean Markdown output — including messages and structure
+- 100% local processing — no data leaves your browser
+- Simple, lightweight, and fast
+- Works directly on https://chatgpt.com
+
+This extension adds a small export button to your ChatGPT interface. When clicked, it automatically converts your current conversation into a .md file and triggers a download. No setup, no sign-in, no external API — just a clean export.
+
+Use Cases:
+- Save AI research notes
+- Collect prompts & answers for learning
+- Create Markdown-based knowledge bases
+- Backup important discussions
+
+Privacy Policy:
+GPT Session Exporter does not collect, store, or transmit any personal data. All processing happens locally in your browser. No data is shared with external servers or third parties.
+
+If you have questions or concerns, contact the developer via GitHub:
+https://github.com/pepperpark/gpt-session-exporter
+
+Permissions:
+- activeTab: Needed to access the content of your current ChatGPT tab in order to extract and format the conversation.
+- scripting: Used to inject a lightweight script that performs the Markdown export locally.
+
+No other permissions are requested, and the extension does not track your browsing activity.

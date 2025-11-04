@@ -1,6 +1,6 @@
 {
 	"scripts": {
-		"build": "esbuild src/background.ts --bundle --format=esm --outfile=dist/background.js && esbuild src/contentScript.ts --bundle --format=iife --outfile=dist/contentScript.js"
+		"build": "node esbuild.config.js"
 	},
 	"devDependencies": {
 		"esbuild": "^0.25.12",

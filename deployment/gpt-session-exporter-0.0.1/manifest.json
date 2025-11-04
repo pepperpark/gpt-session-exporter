@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "GPT Session Exporter",
+  "version": "0.0.1",
+  "description": "Export ChatGPT conversations from the current page as a Markdown file.",
+  "author": "pepperpark",
+  "homepage_url": "https://github.com/pepperpark/gpt-session-exporter",
+  "action": {
+    "default_title": "Export chat as Markdown"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://chatgpt.com/*"],
+      "js": ["contentScript.js"]
+    }
+  ]
+}

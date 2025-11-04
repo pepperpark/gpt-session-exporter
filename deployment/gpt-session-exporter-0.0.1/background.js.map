@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../src/background.ts"],
+  "sourcesContent": ["// file: src/background.ts\n\nchrome.action.onClicked.addListener(async (tab) => {\n  if (!tab.id) {\n    return;\n  }\n\n  try {\n    await chrome.tabs.sendMessage(tab.id, { type: 'EXPORT_CHAT_AS_MARKDOWN' });\n  } catch (error) {\n    console.error('Failed to send export message:', error);\n  }\n});\n"],
+  "mappings": ";AAEA,OAAO,OAAO,UAAU,YAAY,OAAO,QAAQ;AACjD,MAAI,CAAC,IAAI,IAAI;AACX;AAAA,EACF;AAEA,MAAI;AACF,UAAM,OAAO,KAAK,YAAY,IAAI,IAAI,EAAE,MAAM,0BAA0B,CAAC;AAAA,EAC3E,SAAS,OAAO;AACd,YAAQ,MAAM,kCAAkC,KAAK;AAAA,EACvD;AACF,CAAC;",
+  "names": []
+}
